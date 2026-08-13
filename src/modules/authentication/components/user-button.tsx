@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, LogOut, Settings, CreditCard, User as UserIcon } from "lucide-react";
+import { LogOut, Settings, CreditCard, User as UserIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -10,8 +10,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
@@ -28,7 +28,6 @@ interface UserData {
 
 interface UserButtonProps {
   user: UserData | null;
-  onLogout?: () => void | Promise<void>;
   onSettings?: () => void;
   onProfile?: () => void;
   onBilling?: () => void;
@@ -42,7 +41,6 @@ interface UserButtonProps {
 
 export default function UserButton({
   user,
-  onLogout,
   onSettings,
   onProfile,
   onBilling,
@@ -117,68 +115,67 @@ export default function UserButton({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className={`relative ${avatarSizes[size]} rounded-full p-0 hover:bg-accent`}
-          disabled={isLoading}
-        >
-          <Avatar className={avatarSizes[size]}>
-            <AvatarImage
-              src={user.image || ""}
-              alt={user.name || "User avatar"}
-            />
-            <AvatarFallback className="bg-primary text-primary-foreground font-medium">
-              {getUserInitials(user.name, user.email)}
-            </AvatarFallback>
-          </Avatar>
-          {showBadge && (
-            <Badge
-              variant={badgeVariant}
-              className="absolute -bottom-1 -right-1 h-5 px-1 text-xs"
-            >
-              {badgeText}
-            </Badge>
-          )}
-        </Button>
+      <DropdownMenuTrigger
+        className={`relative ${avatarSizes[size]} rounded-full p-0 hover:bg-accent inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50`}
+        disabled={isLoading}
+      >
+        <Avatar className={avatarSizes[size]}>
+          <AvatarImage
+            src={user.image || ""}
+            alt={user.name || "User avatar"}
+          />
+          <AvatarFallback className="bg-primary text-primary-foreground font-medium">
+            {getUserInitials(user.name, user.email)}
+          </AvatarFallback>
+        </Avatar>
+        {showBadge && (
+          <Badge
+            variant={badgeVariant}
+            className="absolute -bottom-1 -right-1 h-5 px-1 text-xs"
+          >
+            {badgeText}
+          </Badge>
+        )}
       </DropdownMenuTrigger>
       
-      <DropdownMenuContent className="w-64" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-2">
-            <div className="flex items-center space-x-3">
-              <Avatar className="h-12 w-12">
-                <AvatarImage
-                  src={user.image || ""}
-                  alt={user.name || "User avatar"}
-                />
-                <AvatarFallback className="bg-primary text-primary-foreground font-medium text-lg">
-                  {getUserInitials(user.name, user.email)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">
-                  {user.name || "User"}
-                </p>
-                {showEmail && user.email && (
-                  <p className="text-xs leading-none text-muted-foreground">
-                    {user.email}
+      <DropdownMenuContent className="w-64" align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center space-x-3">
+                <Avatar className="h-12 w-12">
+                  <AvatarImage
+                    src={user.image || ""}
+                    alt={user.name || "User avatar"}
+                  />
+                  <AvatarFallback className="bg-primary text-primary-foreground font-medium text-lg">
+                    {getUserInitials(user.name, user.email)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">
+                    {user.name || "User"}
                   </p>
-                )}
-                {showBadge && (
-                  <Badge variant={badgeVariant} className="w-fit">
-                    {badgeText}
-                  </Badge>
-                )}
+                  {showEmail && user.email && (
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user.email}
+                    </p>
+                  )}
+                  {showBadge && (
+                    <Badge variant={badgeVariant} className="w-fit">
+                      {badgeText}
+                    </Badge>
+                  )}
+                </div>
               </div>
+              {showMemberSince && (
+                <p className="text-xs text-muted-foreground">
+                  Member since {formatMemberSince(user.createdAt)}
+                </p>
+              )}
             </div>
-            {showMemberSince && (
-              <p className="text-xs text-muted-foreground">
-                Member since {formatMemberSince(user.createdAt)}
-              </p>
-            )}
-          </div>
-        </DropdownMenuLabel>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         
         <DropdownMenuSeparator />
         
